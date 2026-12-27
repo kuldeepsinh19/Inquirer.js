@@ -317,6 +317,23 @@ describe('editor prompt', () => {
     expect(getScreen()).toMatchInlineSnapshot(`"✔ Add a description"`);
   });
 
+  it('launches only one editor when enter is pressed while it is open', async () => {
+    const { answer, events } = await render(editor, {
+      message: 'Add a description',
+    });
+
+    // A second Enter that reaches the prompt before the editor exits (a fast
+    // double press, or CR LF, arriving in one input chunk).
+    events.keypress('enter');
+    events.keypress('enter');
+    expect(editAsync).toHaveBeenCalledOnce();
+
+    await editorAction(undefined, 'value from editor');
+
+    await expect(answer).resolves.toEqual('value from editor');
+    expect(editAsync).toHaveBeenCalledOnce();
+  });
+
   it('surfaces external-editor errors', async () => {
     const { answer, events, getScreen } = await render(editor, {
       message: 'Add a description',
